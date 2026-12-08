@@ -1,5 +1,5 @@
 import PhysicalCubicCrn.System
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 
 /-!
@@ -192,7 +192,7 @@ private lemma ldlt_quartic_sos (a4 a3 a2 a1 a0 t l10 l20 d1 l21 d2 x y : ℝ)
       a4 * (x ^ 2 + l10 * x * y + l20 * y ^ 2) ^ 2 +
       d1 * (x * y + l21 * y ^ 2) ^ 2 +
       d2 * (y ^ 2) ^ 2 := by
-  have h1 : 2 * a4 * l10 = a3 := by rw [hl10]; field_simp [hd0]; ring
+  have h1 : 2 * a4 * l10 = a3 := by rw [hl10]; field_simp [hd0]
   have h2 : a4 * l20 = t := by rw [hl20]; field_simp [hd0]
   have h3 : a4 * l10 ^ 2 + 2 * a4 * l20 + d1 = a2 := by
     linear_combination hd1_def + 2 * h2
