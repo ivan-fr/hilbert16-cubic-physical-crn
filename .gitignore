@@ -1,0 +1,27 @@
+# Build artifacts & local caches
+lean/.lake/
+julia/Manifest.toml
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+ci_tubes/
+tubes_*.json
+
+# LaTeX intermediates (main.pdf is committed)
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+
+# Strict public-release guard patterns
+rust/
+engine/
+private/
+search/
+scratch/
+*.local.*

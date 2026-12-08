@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, formal proofs, or certified dataset, please cite it as below."
+title: "Nine Certified Limit Cycles in a Globally Dissipative Trimolecular Mass-Action Chemical Reaction Network: M(3) >= 9 and S(3) >= 9"
+authors:
+  - family-names: "Besevic"
+    given-names: "Ivan"
+    affiliation: "Independent Researcher"
+    orcid: "https://orcid.org/0009-0004-4124-1465"
+    email: "b.ivan.fr@gmail.com"
+type: software
+license: MIT
+repository-code: "https://github.com/ivan-fr/hilbert16-cubic-physical-crn"
+version: "1.0.0"
+date-released: "2026-12-08"
+keywords:
+  - "chemical reaction networks"
+  - "mass-action kinetics"
+  - "trimolecular reactions"
+  - "Hilbert's 16th problem"
+  - "limit cycles"
+  - "global dissipativity"
+  - "Lean 4"
+  - "FLINT-Arb"
+  - "interval arithmetic"

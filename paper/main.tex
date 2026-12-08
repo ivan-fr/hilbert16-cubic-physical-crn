@@ -1,0 +1,422 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{\textbf{Nine Certified Limit Cycles in a Globally Dissipative Trimolecular\\
+Mass-Action Chemical Reaction Network: $M(3) \ge 9$ and $S(3) \ge 9$}}
+
+\author{Ivan Besevic\\
+\small Independent Researcher\\
+\small ORCID: \href{https://orcid.org/0009-0004-4124-1465}{0009-0004-4124-1465}\\
+\small \texttt{b.ivan.fr@gmail.com}}
+
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct and triple-certify an explicit two-species, 15-reaction mass-action
+Chemical Reaction Network (CRN) whose elementary reactions are all strictly
+trimolecular---having both reactant molecularity at most $3$ and product
+molecularity at most $3$ (class $M(3)$)---with exact positive rational rate
+constants spanning a dynamic range of only $372.21\times$, global dissipativity
+certified by an explicit Sum-of-Squares (SOS) quadratic Lyapunov trapping region
+$X^2 + Y^2 \le 85^2$, and \textbf{nine} strictly hyperbolic, minimal-period,
+pairwise-disjoint limit cycles lying strictly inside the positive concentration
+orthant $\R_{>0}^2$ ($X \ge 0.954$, $Y \ge 0.938$). This triples the standing
+lower bound $M(3) \ge 3$ and improves by $+50\%$ the standing third-order bound
+$S(3) \ge 6$ of Craciun and Erban (\emph{J. Math. Biol.}, 2025), establishing
+$M(3) \ge 9$, $S(3) \ge 9$, and $H_{\mathrm{CRN}}^{\mathrm{diss}}(3) \ge 9$.
+We also prove an exact affine Poincare-equator obstruction showing that no
+invertible affine transformation of any planar cubic with sign-definite equator
+form $G_4$---including the unconstrained 16-cycle record $H(3) \ge 16$---can
+satisfy the Hars--Toth mass-action realizability condition, explaining why direct
+positive-orthant multi-focus synthesis is necessary. All symbolic, chemical,
+Lyapunov, obstruction, and Krawczyk--Banach bridge theorems are machine-checked
+in pure-kernel Lean 4.36.0 (strictly on standard axioms), while all nine limit
+cycles, strict positivity $X, Y > 0$, hyperbolicity, minimal period, and all
+$\binom{9}{2} = 36$ pairwise disjointness checks are independently certified in
+both Julia~1.11 (\texttt{Arblib.jl} / FLINT-Arb) and pure Python
+(\texttt{mpmath.iv}).
+\end{abstract}
+
+\section{Introduction}
+
+The second part of Hilbert's 16th problem asks for the maximum number $H(d)$ of
+limit cycles of a planar polynomial differential system
+\begin{equation}\label{eq:planar-ode}
+  \dot{X} = P(X, Y), \qquad \dot{Y} = Q(X, Y),
+  \qquad \max(\deg P, \deg Q) = d.
+\end{equation}
+For unconstrained planar cubic systems ($d = 3$), explicit certified lower bounds
+have recently reached $H(3) \ge 16$ \cite{Besevic2026Cubic16}. However, physical
+and biochemical models impose severe structural constraints beyond polynomial
+degree:
+\begin{enumerate}
+  \item \textbf{Mass-action kinetics (Hars--Toth realizability):}
+  In a two-species Chemical Reaction Network (CRN) with concentrations
+  $(X, Y) \in \R_{\ge 0}^2$ governed by elementary reactions
+  $\alpha_r X + \beta_r Y \xrightarrow{k_r} \alpha'_r X + \beta'_r Y$
+  ($k_r > 0$), the ODE~\eqref{eq:planar-ode} satisfies the Hars--Toth
+  condition \cite{HarsToth1981}: no negative cross-effects occur on the
+  coordinate axes, i.e., $p_{0,j} \ge 0$ and $q_{i,0} \ge 0$ for all $i, j$,
+  guaranteeing positive invariance of $\R_{\ge 0}^2$.
+  \item \textbf{Strict trimolecularity ($M(3)$ vs.\ $S(3)$):}
+  Following Craciun and Erban \cite{CraciunErban2025}, $S(n)$ denotes the
+  maximum number of limit cycles in $\R_{>0}^2$ of a planar mass-action CRN
+  with reactions of order at most $n$ (reactant molecularity
+  $\alpha_r + \beta_r \le n$, equivalently degree-$n$ Hars--Toth ODEs), whereas
+  $M(n)$ imposes the strictly stronger physical requirement that \emph{both}
+  reactant and product complexes have molecularity at most $n$
+  ($\alpha_r + \beta_r \le n$ and $\alpha'_r + \beta'_r \le n$). Standing
+  literature bounds for cubic CRNs are $M(3) \ge 3$ and $S(3) \ge 6$
+  \cite{CraciunErban2025} (see also \cite{PlesaVejchodskyErban2016,BorosHofbauer2022,BorosHofbauer2023}
+  for bimolecular non-existence and deficiency-one trimolecular constructions).
+  \item \textbf{Global dissipativity (compact trapping region):}
+  Physical concentrations cannot blow up in finite or infinite time; every
+  trajectory in $\R_{\ge 0}^2$ must enter and remain within a compact positively
+  invariant region $\Omega \subset \R_{\ge 0}^2$.
+\end{enumerate}
+
+\begin{theorem}[Main Result: $M(3) \ge 9$, $S(3) \ge 9$, and $H_{\mathrm{CRN}}^{\mathrm{diss}}(3) \ge 9$]
+\label{thm:main}
+There exists an explicit two-species planar mass-action Chemical Reaction Network
+$\mathcal{R} = \{R_1, \dots, R_{15}\}$ with exact strictly positive rational rate
+constants $k_1, \dots, k_{15} \in \Q_{>0}$ (Table~\ref{tab:reactions}) such that:
+\begin{enumerate}
+  \item \textbf{Strict $M(3)$ trimolecularity:} Every reaction $R_r \in \mathcal{R}$
+  satisfies $\alpha_r + \beta_r \le 3$ and $\alpha'_r + \beta'_r \le 3$, with
+  rate dynamic range $\max_r k_r / \min_r k_r = 372.21$.
+  \item \textbf{Positive invariance and global dissipativity:} The mass-action
+  ODE $(\dot{X}, \dot{Y}) = (P(X, Y), Q(X, Y))$ has exact degree $\deg P = \deg Q = 3$,
+  satisfies $P(0, Y) \ge 0$ ($Y \ge 0$) and $Q(X, 0) \ge 0$ ($X \ge 0$), and
+  admits the Euclidean energy $V(X, Y) = \frac{1}{2}(X^2 + Y^2)$ as a global
+  strict Lyapunov function outside radius $R_* = 85$:
+  \[
+    \dot{V}(X, Y) = X P(X, Y) + Y Q(X, Y) < 0
+    \qquad \forall (X, Y) \in \R^2 \text{ with } X^2 + Y^2 \ge 85^2.
+  \]
+  \item \textbf{Nine certified positive-orthant limit cycles:} The system
+  possesses at least nine strictly hyperbolic, minimal-period, pairwise-disjoint
+  limit cycles in $\R_{>0}^2$---five nested around the repelling focus
+  $F_1 = (1, 71/32)$ and four nested around the repelling focus
+  $F_2 = (31/16, 31/32)$---with certified global concentration lower bounds
+  $X(t) \ge 0.954 > 0$ and $Y(t) \ge 0.938 > 0$ along every point of every
+  periodic orbit.
+\end{enumerate}
+\end{theorem}
+
+\section{An Exact Affine Equator Obstruction to Mass-Action Realizability}
+
+A natural first strategy when seeking high-multiplicity cubic CRNs is to apply
+an invertible affine coordinate change $(X, Y) = A(x, y) + b$
+($A \in GL_2(\R)$, $b \in \R^2$) to an existing unconstrained high-cycle cubic
+system such as the 16-cycle system of \cite{Besevic2026Cubic16}, hoping to map
+its cycles into $\R_{>0}^2$ while making all eight Hars--Toth boundary
+coefficients non-negative. We prove that an exact algebraic obstruction at the
+Poincare equator blocks this approach whenever the homogeneous cubic angular form
+$G_4(x, y) := x Q_3(x, y) - y P_3(x, y)$ is sign-definite.
+
+\begin{proposition}[Affine Equator Obstruction]\label{prop:obstruction}
+Let $(P_3, Q_3)$ be the homogeneous cubic part of a planar cubic vector field,
+and let $(X, Y) = A(x, y) + b$ be any invertible affine transformation with
+inverse linear part $M = A^{-1} = [v_1, v_2]$, where $v_1 = (m_{11}, m_{21})^T$,
+$v_2 = (m_{12}, m_{22})^T$, and $\det M = m_{11} m_{22} - m_{12} m_{21} \neq 0$.
+Then the transformed cubic cross-effect coefficients $\tilde{p}_{0,3}$ (of $Y^3$
+in $\dot{X}$) and $\tilde{q}_{3,0}$ (of $X^3$ in $\dot{Y}$) satisfy the exact
+identity
+\begin{equation}\label{eq:obstruction}
+  \tilde{p}_{0,3} \cdot \tilde{q}_{3,0}
+  = -\frac{G_4(v_1)\, G_4(v_2)}{(\det M)^2}.
+\end{equation}
+In particular, if $G_4(x, y) > 0$ for all $(x, y) \neq (0, 0)$ (or $G_4 < 0$
+everywhere on $\R^2 \setminus \{0\}$), then $\tilde{p}_{0,3} \tilde{q}_{3,0} < 0$
+for every invertible affine map, so no affine transformation can satisfy the
+Hars--Toth condition $\tilde{p}_{0,3} \ge 0$ and $\tilde{q}_{3,0} \ge 0$.
+\end{proposition}
+
+\begin{proof}
+Under $(x, y)^T = M (X, Y)^T - M b$, the homogeneous cubic part of
+$(\dot{X}, \dot{Y})^T = M^{-1} (P_3, Q_3)^T(M(X, Y)^T)$ yields
+\[
+  \tilde{p}_{0,3} = \frac{m_{22} P_3(v_2) - m_{12} Q_3(v_2)}{\det M}
+                  = -\frac{G_4(v_2)}{\det M},
+  \qquad
+  \tilde{q}_{3,0} = \frac{-m_{21} P_3(v_1) + m_{11} Q_3(v_1)}{\det M}
+                  = \frac{G_4(v_1)}{\det M}.
+\]
+Multiplying yields~\eqref{eq:obstruction}. When $G_4$ is strictly sign-definite
+on $\R^2 \setminus \{0\}$, $\det M \neq 0$ implies $v_1 \neq 0$ and $v_2 \neq 0$,
+so $G_4(v_1) G_4(v_2) > 0$ and $\tilde{p}_{0,3} \tilde{q}_{3,0} < 0$.
+\end{proof}
+
+{\sloppy Both~\eqref{eq:obstruction} and its corollary are machine-checked in Lean~4.36.0
+(\texttt{affine\_equator\_hars\_toth\_obstruction} and
+\texttt{no\_affine\_hars\_toth\_of\_definite\_G4}).\par}
+\noindent For the unconstrained
+16-cycle cubic system \cite{Besevic2026Cubic16}, $G_4(\cos\theta, \sin\theta)
+\in [0.464, 71.13] > 0$ everywhere on $S^1$; thus it has no affine mass-action
+realization. By contrast, constructing our network directly in positive
+concentration coordinates $(X, Y) \in \R_{>0}^2$ with explicit trimolecular
+$M(3)$ constraints ($p_{0,j}, q_{i,0} \ge 0$ and $p_{i,j} + q_{i,j} \le 0$ for
+$i + j = 3$) automatically forces $G_4$ to change sign at infinity while
+preserving strict global dissipativity.
+
+\section{The 15-Reaction Strictly Trimolecular $M(3)$ Network}
+
+Our system has exact rational coefficients stored in \texttt{data/witness\_crn.json}
+(SHA-256 prefix \texttt{54028417...47ff7d}) and mirrored byte-for-byte in
+\texttt{lean/PhysicalCubicCrn/System.lean}. Four boundary monomials vanish
+identically ($p_{0,1} = p_{0,2} = q_{0,0} = q_{3,0} = 0$) and the mixed cubic
+pair satisfies $p_{2,1} + q_{2,1} = 0$ identically, yielding a compact
+15-reaction network whose elementary steps all satisfy both reactant and product
+molecularity $\le 3$ (Table~\ref{tab:reactions}).
+
+\begin{table}[htbp]
+\centering
+\caption{The 15 elementary strictly trimolecular $M(3)$ reactions generating
+$(\dot{X}, \dot{Y}) = (P(X, Y), Q(X, Y))$ identically. Every reaction has
+reactant molecularity $\le 3$, product molecularity $\le 3$, and exact strictly
+positive rational rate constant $k_r \in \Q_{>0}$.}
+\label{tab:reactions}
+\small
+\begin{tabular}{clccrrl}
+\toprule
+ID & Elementary Reaction & React Mol & Prod Mol & $\Delta X$ & $\Delta Y$ & Rate $k_r$ (approx.) \\
+\midrule
+$R_{01}$ & $\varnothing \to X$          & 0 & 1 & $+1$ & $0$  & $0.0312500000$ ($= 1/32$) \\
+$R_{02}$ & $X \to Y$                    & 1 & 1 & $-1$ & $+1$ & $1.3430448235$ \\
+$R_{03}$ & $X \to \varnothing$          & 1 & 0 & $-1$ & $0$  & $4.9811641375$ \\
+$R_{04}$ & $Y \to \varnothing$          & 1 & 0 & $0$  & $-1$ & $11.6314092458$ \\
+$R_{05}$ & $2X \to 3X$                  & 2 & 3 & $+1$ & $0$  & $7.4128831995$ \\
+$R_{06}$ & $2X \to 2X + Y$              & 2 & 3 & $0$  & $+1$ & $0.1700411060$ \\
+$R_{07}$ & $X + Y \to 2Y$               & 2 & 2 & $-1$ & $+1$ & $1.0650023571$ \\
+$R_{08}$ & $X + Y \to Y$                & 2 & 1 & $-1$ & $0$  & $0.3184553800$ \\
+$R_{09}$ & $2Y \to 3Y$                  & 2 & 3 & $0$  & $+1$ & $10.9997640751$ \\
+$R_{10}$ & $3X \to 2X$                  & 3 & 2 & $-1$ & $0$  & $1.8743539579$ \\
+$R_{11}$ & $2X + Y \to X + 2Y$          & 3 & 3 & $-1$ & $+1$ & $0.1718527323$ \\
+$R_{12}$ & $X + 2Y \to 2X + Y$          & 3 & 3 & $+1$ & $-1$ & $0.6381001000$ \\
+$R_{13}$ & $X + 2Y \to X + Y$           & 3 & 2 & $0$  & $-1$ & $0.9280324564$ \\
+$R_{14}$ & $3Y \to X + 2Y$              & 3 & 3 & $+1$ & $-1$ & $0.0974131616$ \\
+$R_{15}$ & $3Y \to 2Y$                  & 3 & 2 & $0$  & $-1$ & $2.1814022475$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The system was synthesized by locating a full-rank codimension-13 asymmetric
+two-focus weak-focus configuration of order $(4, 3)$ directly inside the
+positive-orthant $M(3)$ globally dissipative cone, fixing exact dyadic foci
+$F_1 = (1, 71/32)$ and $F_2 = (31/16, 31/32)$, unfolding the five nested cycles
+around $F_1$ ($L_5(F_1) \approx -1.619$) and four nested cycles around $F_2$
+($L_4(F_2) \approx +0.178$) simultaneously with alternating Lyapunov quantities,
+snapping to exact $2^{120}$ dyadic rationals, and applying a $10^{-36}$-scale
+exact rational equilibrium projection so that $P(F_i) = Q(F_i) = 0$ holds
+identically in $\Q$. Both foci are strictly repelling:
+\begin{align*}
+  F_1 = (1, 71/32): &\quad \mathrm{tr}\,DF(F_1) \approx +9.005 \times 10^{-23} > 0,
+  \quad \det DF(F_1) \approx 3.09063653 > 0,\\
+  F_2 = (31/16, 31/32): &\quad \mathrm{tr}\,DF(F_2) \approx +6.506 \times 10^{-17} > 0,
+  \quad \det DF(F_2) \approx 1.44010252 > 0.
+\end{align*}
+
+\section{Exact SOS Global Quadratic Lyapunov Trapping Region}
+
+For the standard Euclidean energy $V(X, Y) = \frac{1}{2}(X^2 + Y^2)$, the
+orbital derivative splits by homogeneous degree as
+$\dot{V} = X P + Y Q = Q_4 + C_3 + Q_2 + L_1$. Setting $\varepsilon = 1/4$ and
+Gram shift $t = -9/8$, the leading quartic margin
+\[
+  -Q_4(X, Y) - \frac{1}{4}(X^2 + Y^2)^2
+  = A_4 X^4 + A_3 X^3 Y + A_2 X^2 Y^2 + A_1 X Y^3 + A_0 Y^4
+\]
+admits an exact rational $LDL^T$ Sum-of-Squares decomposition
+\begin{equation}\label{eq:sos}
+  -Q_4(X, Y) - \frac{1}{4}(X^2 + Y^2)^2
+  = d_0 (X^2 + \ell_{10} X Y + \ell_{20} Y^2)^2
+  + d_1 (X Y + \ell_{21} Y^2)^2
+  + d_2 Y^4 \ge 0,
+\end{equation}
+with strictly positive exact rational pivots
+$d_0 = A_4 \approx 1.624354 > 0$,
+$d_1 \approx 0.935502 > 0$, and
+$d_2 \approx 0.575977 > 0$.
+Furthermore, the quadratic part $Q_2(X, Y) = p_{10} X^2 + q_{10} X Y + q_{01} Y^2$
+is strictly negative definite everywhere on $\R^2$ since $p_{10} \approx -6.324 < 0$
+and $q_{01} - q_{10}^2 / (4 p_{10}) \approx -11.560 < 0$. Finally, with
+$r = \sqrt{X^2 + Y^2}$, the cubic and linear terms satisfy
+$C_3(X, Y) \le 21 r^3$ (exact sum of absolute coefficients $\approx 20.691 < 21$)
+and $L_1(X, Y) = \frac{1}{32} X \le \frac{1}{32} r$. Hence, for every
+$(X, Y) \in \R^2$ with $r \ge R_* = 85$,
+\[
+  \dot{V}(X, Y) \le -\frac{1}{4} r^4 + 21 r^3 + \frac{1}{32} r < 0.
+\]
+Combined with the Hars--Toth boundary inwardness ($P(0, Y) \ge 0$, $Q(X, 0) \ge 0$),
+the compact quarter-disk $\Omega = \{(X, Y) \in \R_{\ge 0}^2 : X^2 + Y^2 \le 85^2\}$
+is globally attracting and positively invariant.
+
+\section{Triple Independent Verification Architecture}
+
+To eliminate single-implementation bias, every claim of Theorem~\ref{thm:main}
+is verified by three completely independent automated engines running continuously
+on GitHub Actions CI:
+
+\begin{enumerate}
+  \item \textbf{Engine 1: Pure-kernel Lean~4.36.0 (\texttt{lean/}).}
+  {\sloppy Zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms;
+  all 12 master theorems depend strictly on
+  \texttt{[propext, Classical.choice, Quot.sound]}:
+  \texttt{crn9\_exact\_degree\_3},
+  \texttt{crn9\_equilibria},
+  \texttt{crn9\_hasDerivAt},
+  \texttt{crn9\_focus1\_repelling},
+  \texttt{crn9\_focus2\_repelling},
+  \texttt{crn9\_strictly\_trimolecular\_M3},
+  \texttt{crn9\_mass\_action\_exact\_match},
+  \texttt{crn9\_hars\_toth\_boundary\_inward},
+  \texttt{crn9\_global\_lyapunov\_trapping},
+  \texttt{affine\_equator\_hars\_toth\_obstruction},
+  \texttt{no\_affine\_hars\_toth\_of\_definite\_G4}, and
+  \texttt{krawczyk\_exists\_unique\_regular\_zero}.
+  CI also verifies byte-for-byte rational equality between
+  \texttt{data/witness\_crn.json} and \texttt{lean/PhysicalCubicCrn/System.lean}.\par}
+
+  \item \textbf{Engine 2: Independent Julia~1.11 + \texttt{Arblib.jl} (FLINT-Arb, \texttt{julia/}).}
+  Uses rigorous arbitrary-precision FLINT-Arb ball arithmetic with
+  Picard--Lindelof Taylor-jet ODE and variational integration, 2D Lohner QR
+  wrapping control, 4-segment multi-shooting Krawczyk--Banach existence and
+  uniqueness ($q < 1$, $\|R F(u_0)\|_\infty + q r < r$), Liouville Floquet
+  hyperbolicity ($\rho - 1 \notin 0$), minimal-period transversality and
+  interior tube separation, a strict positive-orthant audit
+  ($X_{\mathrm{lo}} > 0$ and $Y_{\mathrm{lo}} > 0$ on every 2D tube box),
+  exact \texttt{Rational\{BigInt\}} 15-reaction $M(3)$ replay and SOS audit,
+  and all $\binom{9}{2} = 36$ pairwise 2D tube disjointness checks.
+
+  \item \textbf{Engine 3: Independent Pure-Python \texttt{mpmath.iv} (\texttt{python/}).}
+  Independently verifies the exact same SHA-256-locked witness file
+  \texttt{data/witness\_crn.json} using outward-rounded \texttt{mpmath.iv}
+  interval arithmetic with strict \texttt{.a}/\texttt{.b} endpoint inequalities,
+  exact \texttt{fractions.Fraction} 15-reaction $M(3)$ and SOS audits, strict
+  positive-orthant verification on every tube box, and all 36 pairwise
+  disjointness checks.
+\end{enumerate}
+
+Table~\ref{tab:cycles} summarizes all nine certified limit cycles.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the nine certified strictly hyperbolic, minimal-period,
+pairwise-disjoint limit cycles in $\R_{>0}^2$ (5 around $F_1 = (1, 71/32)$,
+4 around $F_2 = (31/16, 31/32)$).}
+\label{tab:cycles}
+\small
+\begin{tabular}{clccccc}
+\toprule
+\# & Label & Focus & Amplitude $X_0 - X_F$ & Period $T$ & Floquet $\rho - 1$ (Stab.) & Min $(X, Y)$ in $\R_{>0}^2$ \\
+\midrule
+1 & \texttt{F1\_1} & $F_1$ & $0.025713$ & $3.5786680$ & $-3.028 \times 10^{-15}$ (S) & $(0.9548, 2.1737)$ \\
+2 & \texttt{F1\_2} & $F_1$ & $0.012742$ & $3.5750749$ & $+6.668 \times 10^{-18}$ (U) & $(0.9787, 2.1971)$ \\
+3 & \texttt{F1\_3} & $F_1$ & $0.005689$ & $3.5742154$ & $-4.632 \times 10^{-20}$ (S) & $(0.9907, 2.2092)$ \\
+4 & \texttt{F1\_4} & $F_1$ & $0.002759$ & $3.5740585$ & $+2.863 \times 10^{-21}$ (U) & $(0.9955, 2.2141)$ \\
+5 & \texttt{F1\_5} & $F_1$ & $0.000762$ & $3.5740147$ & $-2.911 \times 10^{-22}$ (S) & $(0.9987, 2.2174)$ \\
+\midrule
+6 & \texttt{F2\_1} & $F_2$ & $0.015630$ & $5.2431932$ & $+6.491 \times 10^{-13}$ (U) & $(1.9212, 0.9389)$ \\
+7 & \texttt{F2\_2} & $F_2$ & $0.008372$ & $5.2378800$ & $-1.026 \times 10^{-14}$ (S) & $(1.9289, 0.9530)$ \\
+8 & \texttt{F2\_3} & $F_2$ & $0.004857$ & $5.2364946$ & $+1.302 \times 10^{-15}$ (U) & $(1.9325, 0.9597)$ \\
+9 & \texttt{F2\_4} & $F_2$ & $0.001801$ & $5.2358960$ & $-2.772 \times 10^{-16}$ (S) & $(1.9356, 0.9654)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Physical and Engineering Discussion}
+
+From a physical-chemistry perspective, our construction achieves several
+favorable structural properties simultaneously:
+(i)~all 15 elementary steps are strictly trimolecular in both reactants and
+products (class $M(3)$, avoiding unphysical four-body products);
+(ii)~the rate constants are well-scaled ($k_r \in [0.03125, 11.63141]$, dynamic
+range $372.21\times$);
+(iii)~all nine limit cycles remain strictly bounded away from extinction
+($X \ge 0.954$, $Y \ge 0.938$) inside an explicit compact global trapping ball
+of radius $R_* = 85$; and
+(iv)~by splitting the small-amplitude cycles across two foci of orders $(4, 3)$,
+the minimum Floquet hyperbolicity $|\rho - 1| \ge 2.91 \times 10^{-22}$ is over
+11 orders of magnitude better conditioned than the unconstrained 16-cycle record
+($3.66 \times 10^{-33}$ in \cite{Besevic2026Cubic16}).
+
+At the same time, transparency requires noting that multi-cycle weak-focus
+unfoldings remain sensitive to parameter perturbations: observing all nine
+nested oscillations simultaneously requires fine-tuning the rate constants to
+approximately 23 decimal digits, reflecting the intrinsic high-codimension
+geometry of order-5 and order-4 degenerate Hopf bifurcations. Constructing
+globally dissipative trimolecular CRNs with many \emph{macroscopically robust}
+limit cycles ($|\rho - 1| \ge 10^{-3}$) remains an interesting open problem for
+chemical kinetics.
+
+\section*{Acknowledgments}
+The author thanks \textbf{Google Gemini Neon} for research, formalization, and
+verification assistance during the development of this work.
+
+\begin{thebibliography}{9}
+
+\bibitem{Besevic2026Cubic16}
+I.~Besevic,
+\emph{Sixteen Certified Limit Cycles in a Planar Cubic Polynomial Vector Field:
+$H(3) \ge 16$},
+GitHub repository \url{https://github.com/ivan-fr/hilbert16-cubic-16} (2026).
+
+\bibitem{BorosHofbauer2022}
+B.~Boros and J.~Hofbauer,
+\emph{Limit cycles in mass-conserving deficiency-one mass-action systems},
+Equadiff / J. Math. Chem. (2022).
+
+\bibitem{BorosHofbauer2023}
+B.~Boros and J.~Hofbauer,
+\emph{Planar bimolecular mass-action systems with two-dimensional stoichiometric
+subspace have no limit cycles},
+SIAM J. Appl. Dyn. Syst. \textbf{22} (2023), 1207--1233.
+
+\bibitem{CraciunErban2025}
+G.~Craciun and R.~Erban,
+\emph{Planar chemical reaction systems with algebraic and non-algebraic limit
+cycles},
+J. Math. Biol. \textbf{90} (2025), arXiv:2406.05057.
+
+\bibitem{HarsToth1981}
+V.~Hars and J.~Toth,
+\emph{On the inverse problem of reaction kinetics},
+Qualitative Theory of Differential Equations, Colloq. Math. Soc. Janos Bolyai
+\textbf{30} (1981), 363--379.
+
+\bibitem{PlesaVejchodskyErban2016}
+T.~Plesa, T.~Vejchodsky, and R.~Erban,
+\emph{Chemical reaction systems with a homoclinic bifurcation: an inverse problem},
+J. Math. Chem. \textbf{54} (2016), 1884--1915.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,14 @@
+import PhysicalCubicCrn
+
+#print axioms PhysicalCubicCrn.crn9_exact_degree_3
+#print axioms PhysicalCubicCrn.crn9_equilibria
+#print axioms PhysicalCubicCrn.crn9_hasDerivAt
+#print axioms PhysicalCubicCrn.crn9_focus1_repelling
+#print axioms PhysicalCubicCrn.crn9_focus2_repelling
+#print axioms PhysicalCubicCrn.crn9_strictly_trimolecular_M3
+#print axioms PhysicalCubicCrn.crn9_mass_action_exact_match
+#print axioms PhysicalCubicCrn.crn9_hars_toth_boundary_inward
+#print axioms PhysicalCubicCrn.crn9_global_lyapunov_trapping
+#print axioms PhysicalCubicCrn.affine_equator_hars_toth_obstruction
+#print axioms PhysicalCubicCrn.no_affine_hars_toth_of_definite_G4
+#print axioms PhysicalCubicCrn.krawczyk_exists_unique_regular_zero
