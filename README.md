@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/ivan-fr/hilbert16-cubic-physical-crn/actions/workflows/ci.yml/badge.svg)](https://github.com/ivan-fr/hilbert16-cubic-physical-crn/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24984281.svg)](https://doi.org/10.5281/zenodo.24984281)
-[![HexagonMath](https://img.shields.io/badge/HexagonMath-2612.00834-purple.svg)](https://hexagonmath.org/2612.00834)
+[![HexagonMath](https://img.shields.io/badge/HexagonMath-2612.00848-purple.svg)](https://hexagonmath.org/2612.00848)
 [![Preprint PDF](https://img.shields.io/badge/Preprint-PDF-blue.svg)](paper/main.pdf)
 
 **Author:** Ivan Besevic (Independent Researcher, ORCID: [0009-0004-4124-1465](https://orcid.org/0009-0004-4124-1465))  
-**Archive & Preprint:** Zenodo [`10.5281/zenodo.24984281`](https://zenodo.org/records/24984281) (Concept DOI [`10.5281/zenodo.24984280`](https://doi.org/10.5281/zenodo.24984280)) | HexagonMath [`hexagon:2612.00834`](https://hexagonmath.org/2612.00834) | [paper/main.pdf](paper/main.pdf)  
+**Archive & Preprint:** Zenodo [`10.5281/zenodo.24984281`](https://zenodo.org/records/24984281) (Concept DOI [`10.5281/zenodo.24984280`](https://doi.org/10.5281/zenodo.24984280)) | HexagonMath [`hexagon:2612.00848`](https://hexagonmath.org/2612.00848) | [paper/main.pdf](paper/main.pdf)  
 **Acknowledgments:** Developed with research, formalization, and verification assistance from **Google Gemini Neon**.
 
 ---
