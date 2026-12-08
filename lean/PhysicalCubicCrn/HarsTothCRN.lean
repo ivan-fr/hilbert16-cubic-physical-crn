@@ -180,6 +180,45 @@ noncomputable def sosD1 : ℝ := (sosA2 - 2 * sosT) - sosA4 * sosL10 ^ 2
 noncomputable def sosL21 : ℝ := (sosA1 / 2 - sosA4 * sosL10 * sosL20) / sosD1
 noncomputable def sosD2 : ℝ := sosA0 - sosA4 * sosL20 ^ 2 - sosD1 * sosL21 ^ 2
 
+/-- Pure algebraic 3-square LDL^T Sum-of-Squares identity for a binary quartic form. -/
+private lemma ldlt_quartic_sos (a4 a3 a2 a1 a0 t l10 l20 d1 l21 d2 x y : ℝ)
+    (hd0 : a4 ≠ 0) (hd1 : d1 ≠ 0)
+    (hl10 : l10 = (a3 / 2) / a4)
+    (hl20 : l20 = t / a4)
+    (hd1_def : d1 = (a2 - 2 * t) - a4 * l10 ^ 2)
+    (hl21 : l21 = (a1 / 2 - a4 * l10 * l20) / d1)
+    (hd2_def : d2 = a0 - a4 * l20 ^ 2 - d1 * l21 ^ 2) :
+    a4 * x ^ 4 + a3 * x ^ 3 * y + a2 * x ^ 2 * y ^ 2 + a1 * x * y ^ 3 + a0 * y ^ 4 =
+      a4 * (x ^ 2 + l10 * x * y + l20 * y ^ 2) ^ 2 +
+      d1 * (x * y + l21 * y ^ 2) ^ 2 +
+      d2 * (y ^ 2) ^ 2 := by
+  have h1 : 2 * a4 * l10 = a3 := by rw [hl10]; field_simp [hd0]; ring
+  have h2 : a4 * l20 = t := by rw [hl20]; field_simp [hd0]
+  have h3 : a4 * l10 ^ 2 + 2 * a4 * l20 + d1 = a2 := by rw [hd1_def, h2]; ring
+  have h4 : 2 * a4 * l10 * l20 + 2 * d1 * l21 = a1 := by rw [hl21]; field_simp [hd1]; ring
+  have h5 : a4 * l20 ^ 2 + d1 * l21 ^ 2 + d2 = a0 := by rw [hd2_def]; ring
+  calc a4 * x ^ 4 + a3 * x ^ 3 * y + a2 * x ^ 2 * y ^ 2 + a1 * x * y ^ 3 + a0 * y ^ 4
+      = a4 * x ^ 4 + (2 * a4 * l10) * x ^ 3 * y + (a4 * l10 ^ 2 + 2 * a4 * l20 + d1) * x ^ 2 * y ^ 2 +
+        (2 * a4 * l10 * l20 + 2 * d1 * l21) * x * y ^ 3 + (a4 * l20 ^ 2 + d1 * l21 ^ 2 + d2) * y ^ 4 := by
+        rw [h1, h3, h4, h5]
+    _ = a4 * (x ^ 2 + l10 * x * y + l20 * y ^ 2) ^ 2 +
+        d1 * (x * y + l21 * y ^ 2) ^ 2 +
+        d2 * (y ^ 2) ^ 2 := by ring
+
+/-- Exact quartic dominance outside radius `r >= 85`. -/
+private lemma radius_dominance (r : ℝ) (hr : (85 : ℝ) ≤ r) :
+    (21 : ℝ) * r ^ 3 + ((1 : ℝ) / 32) * r < ((1 : ℝ) / 4) * r ^ 4 := by
+  have hr_pos : 0 < r := by linarith
+  have hr3_pos : 0 < r ^ 3 := pow_pos hr_pos 3
+  have h4 : (85 : ℝ) * r ^ 3 ≤ r ^ 4 := by
+    have : (85 : ℝ) * r ^ 3 ≤ r * r ^ 3 := mul_le_mul_of_nonneg_right hr (le_of_lt hr3_pos)
+    linarith [show r * r ^ 3 = r ^ 4 by ring]
+  have h3 : (85 : ℝ) ^ 2 * r ≤ r ^ 3 := by
+    have hr2 : (85 : ℝ) ^ 2 ≤ r ^ 2 := by nlinarith
+    have : (85 : ℝ) ^ 2 * r ≤ r ^ 2 * r := mul_le_mul_of_nonneg_right hr2 (le_of_lt hr_pos)
+    linarith [show r ^ 2 * r = r ^ 3 by ring]
+  linarith
+
 /-- **Theorem 4 (Exact SOS Global Quadratic Lyapunov Trapping Region):**
 For the Euclidean energy `V(x, y) = (x^2 + y^2) / 2`, every point `(x, y) ∈ ℝ²` outside or on
 the circle of radius `R* = 85` satisfies `dV/dt = x * P(x, y) + y * Q(x, y) < 0`.
@@ -195,21 +234,19 @@ theorem crn9_global_lyapunov_trapping (x y : ℝ) (hR : (85 : ℝ) ^ 2 ≤ x ^ 2
     unfold sosD2 sosL21 sosD1 sosL20 sosL10 sosA4 sosA3 sosA2 sosA1 sosA0 sosT
       p30 p21 q30 p12 q21 p03 q12 q03
     norm_num
-  have hD0_ne : sosA4 ≠ 0 := ne_of_gt hD0
-  have hD1_ne : sosD1 ≠ 0 := ne_of_gt hD1
-  -- 2. Exact 3-square SOS identity for the leading quartic form
-  have hQ4_sos :
-      -(p30 * x ^ 4 + (p21 + q30) * x ^ 3 * y + (p12 + q21) * x ^ 2 * y ^ 2 +
-        (p03 + q12) * x * y ^ 3 + q03 * y ^ 4) - (1 : ℝ) / 4 * (x ^ 2 + y ^ 2) ^ 2 =
-      sosA4 * (x ^ 2 + sosL10 * x * y + sosL20 * y ^ 2) ^ 2 +
-      sosD1 * (x * y + sosL21 * y ^ 2) ^ 2 +
-      sosD2 * (y ^ 2) ^ 2 := by
-    unfold sosD2 sosL21 sosD1 sosL20 sosL10 sosA4 sosA3 sosA2 sosA1 sosA0
-    field_simp [hD0_ne, hD1_ne]
-    ring
+  -- 2. Exact 3-square SOS lower bound for the leading quartic form
   have hQ4_bound :
       p30 * x ^ 4 + (p21 + q30) * x ^ 3 * y + (p12 + q21) * x ^ 2 * y ^ 2 +
         (p03 + q12) * x * y ^ 3 + q03 * y ^ 4 ≤ -((1 : ℝ) / 4) * (x ^ 2 + y ^ 2) ^ 2 := by
+    have h_rhs := ldlt_quartic_sos sosA4 sosA3 sosA2 sosA1 sosA0 sosT
+      sosL10 sosL20 sosD1 sosL21 sosD2 x y (ne_of_gt hD0) (ne_of_gt hD1)
+      rfl rfl rfl rfl rfl
+    have h_lhs :
+        -(p30 * x ^ 4 + (p21 + q30) * x ^ 3 * y + (p12 + q21) * x ^ 2 * y ^ 2 +
+          (p03 + q12) * x * y ^ 3 + q03 * y ^ 4) - (1 : ℝ) / 4 * (x ^ 2 + y ^ 2) ^ 2 =
+        sosA4 * x ^ 4 + sosA3 * x ^ 3 * y + sosA2 * x ^ 2 * y ^ 2 +
+          sosA1 * x * y ^ 3 + sosA0 * y ^ 4 := by
+      unfold sosA4 sosA3 sosA2 sosA1 sosA0; ring
     have hs0 : 0 ≤ sosA4 * (x ^ 2 + sosL10 * x * y + sosL20 * y ^ 2) ^ 2 :=
       mul_nonneg (le_of_lt hD0) (sq_nonneg _)
     have hs1 : 0 ≤ sosD1 * (x * y + sosL21 * y ^ 2) ^ 2 :=
@@ -218,11 +255,11 @@ theorem crn9_global_lyapunov_trapping (x y : ℝ) (hR : (85 : ℝ) ^ 2 ≤ x ^ 2
       mul_nonneg (le_of_lt hD2) (sq_nonneg _)
     linarith
   -- 3. Quadratic part is strictly negative definite everywhere on ℝ²
-  have hp10_neg : p10 < 0 := by unfold p10; norm_num
-  have hp10_ne : p10 ≠ 0 := ne_of_lt hp10_neg
-  have hq2_disc : q01 - (p01 + q10) ^ 2 / (4 * p10) < 0 := by
-    unfold q01 p01 q10 p10; norm_num
   have hQ2_le : p10 * x ^ 2 + (p01 + q10) * x * y + q01 * y ^ 2 ≤ 0 := by
+    have hp10_neg : p10 < 0 := by unfold p10; norm_num
+    have hp10_ne : p10 ≠ 0 := ne_of_lt hp10_neg
+    have hq2_disc : q01 - (p01 + q10) ^ 2 / (4 * p10) < 0 := by
+      unfold q01 p01 q10 p10; norm_num
     have hcomp :
         p10 * x ^ 2 + (p01 + q10) * x * y + q01 * y ^ 2 =
         p10 * (x + (p01 + q10) / (2 * p10) * y) ^ 2 +
@@ -295,9 +332,7 @@ theorem crn9_global_lyapunov_trapping (x y : ℝ) (hR : (85 : ℝ) ^ 2 ≤ x ^ 2
       (p10 * x ^ 2 + (p01 + q10) * x * y + q01 * y ^ 2) +
       (p00 * x + q00 * y) := by
     unfold P Q; ring
-  have hdom : (21 : ℝ) * r ^ 3 + ((1 : ℝ) / 32) * r < ((1 : ℝ) / 4) * r ^ 4 := by
-    have hr2 : (85 : ℝ) ^ 2 ≤ r ^ 2 := by nlinarith
-    nlinarith
+  have hdom := radius_dominance r hr_ge
   rw [hsplit]
   have hQ4_r :
       p30 * x ^ 4 + (p21 + q30) * x ^ 3 * y + (p12 + q21) * x ^ 2 * y ^ 2 +
@@ -324,7 +359,7 @@ for EVERY invertible affine map, so NO affine transformation can satisfy the Har
 mass-action realizability condition `p03_tilde >= 0 ∧ q30_tilde >= 0`. -/
 theorem affine_equator_hars_toth_obstruction
     (a30 a21 a12 a03 b30 b21 b12 b03 m11 m12 m21 m22 : ℝ)
-    (hdet : m11 * m22 - m12 * m21 ≠ 0) :
+    (_hdet : m11 * m22 - m12 * m21 ≠ 0) :
     let detM := m11 * m22 - m12 * m21
     let P3 := fun x y => a30 * x ^ 3 + a21 * x ^ 2 * y + a12 * x * y ^ 2 + a03 * y ^ 3
     let Q3 := fun x y => b30 * x ^ 3 + b21 * x ^ 2 * y + b12 * x * y ^ 2 + b03 * y ^ 3
@@ -334,7 +369,7 @@ theorem affine_equator_hars_toth_obstruction
       -(cubicG4 a30 a21 a12 a03 b30 b21 b12 b03 m11 m21 *
         cubicG4 a30 a21 a12 a03 b30 b21 b12 b03 m12 m22) / detM ^ 2 := by
   dsimp only [cubicG4]
-  field_simp [hdet]
+  field_simp [_hdet]
   ring
 
 /-- Corollary: sign-definite `G4` strictly obstructs affine Hars-Toth realizability. -/
@@ -350,28 +385,26 @@ theorem no_affine_hars_toth_of_definite_G4
     ¬ (0 ≤ p03_tilde ∧ 0 ≤ q30_tilde) := by
   have hv1 : m11 ≠ 0 ∨ m21 ≠ 0 := by
     by_contra h
-    push_neg at h
-    exact hdet (by rw [h.1, h.2]; ring)
+    have ⟨h1, h2⟩ := not_or.mp h
+    rw [not_ne_iff] at h1 h2
+    exact hdet (by rw [h1, h2]; ring)
   have hv2 : m12 ≠ 0 ∨ m22 ≠ 0 := by
     by_contra h
-    push_neg at h
-    exact hdet (by rw [h.1, h.2]; ring)
+    have ⟨h1, h2⟩ := not_or.mp h
+    rw [not_ne_iff] at h1 h2
+    exact hdet (by rw [h1, h2]; ring)
   have hg1 := hpos m11 m21 hv1
   have hg2 := hpos m12 m22 hv2
   have hid := affine_equator_hars_toth_obstruction
     a30 a21 a12 a03 b30 b21 b12 b03 m11 m12 m21 m22 hdet
+  dsimp only at hid ⊢
   intro ⟨hp, hq⟩
-  have hprod_nn : 0 ≤ ((m22 * (a30 * m12 ^ 3 + a21 * m12 ^ 2 * m22 + a12 * m12 * m22 ^ 2 + a03 * m22 ^ 3) -
-      m12 * (b30 * m12 ^ 3 + b21 * m12 ^ 2 * m22 + b12 * m12 * m22 ^ 2 + b03 * m22 ^ 3)) /
-      (m11 * m22 - m12 * m21)) *
-      ((-m21 * (a30 * m11 ^ 3 + a21 * m11 ^ 2 * m21 + a12 * m11 * m21 ^ 2 + a03 * m21 ^ 3) +
-      m11 * (b30 * m11 ^ 3 + b21 * m11 ^ 2 * m21 + b12 * m11 * m21 ^ 2 + b03 * m21 ^ 3)) /
-      (m11 * m22 - m12 * m21)) := mul_nonneg hp hq
+  have hprod_nn := mul_nonneg hp hq
   have hdet2 : 0 < (m11 * m22 - m12 * m21) ^ 2 := sq_pos_of_ne_zero hdet
   have hneg : -(cubicG4 a30 a21 a12 a03 b30 b21 b12 b03 m11 m21 *
       cubicG4 a30 a21 a12 a03 b30 b21 b12 b03 m12 m22) / (m11 * m22 - m12 * m21) ^ 2 < 0 :=
     div_neg_of_neg_of_pos (neg_lt_zero.mpr (mul_pos hg1 hg2)) hdet2
-  dsimp only at hid
+  rw [hid] at hprod_nn
   linarith
 
 end PhysicalCubicCrn
