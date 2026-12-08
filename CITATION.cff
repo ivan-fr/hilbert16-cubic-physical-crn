@@ -10,6 +10,7 @@ authors:
 type: software
 license: MIT
 repository-code: "https://github.com/ivan-fr/hilbert16-cubic-physical-crn"
+doi: "10.5281/zenodo.24984281"
 version: "1.0.0"
 date-released: "2026-12-08"
 keywords:
