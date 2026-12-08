@@ -194,16 +194,12 @@ private lemma ldlt_quartic_sos (a4 a3 a2 a1 a0 t l10 l20 d1 l21 d2 x y : ℝ)
       d2 * (y ^ 2) ^ 2 := by
   have h1 : 2 * a4 * l10 = a3 := by rw [hl10]; field_simp [hd0]; ring
   have h2 : a4 * l20 = t := by rw [hl20]; field_simp [hd0]
-  have h3 : a4 * l10 ^ 2 + 2 * a4 * l20 + d1 = a2 := by rw [hd1_def, h2]; ring
+  have h3 : a4 * l10 ^ 2 + 2 * a4 * l20 + d1 = a2 := by
+    linear_combination hd1_def + 2 * h2
   have h4 : 2 * a4 * l10 * l20 + 2 * d1 * l21 = a1 := by rw [hl21]; field_simp [hd1]; ring
-  have h5 : a4 * l20 ^ 2 + d1 * l21 ^ 2 + d2 = a0 := by rw [hd2_def]; ring
-  calc a4 * x ^ 4 + a3 * x ^ 3 * y + a2 * x ^ 2 * y ^ 2 + a1 * x * y ^ 3 + a0 * y ^ 4
-      = a4 * x ^ 4 + (2 * a4 * l10) * x ^ 3 * y + (a4 * l10 ^ 2 + 2 * a4 * l20 + d1) * x ^ 2 * y ^ 2 +
-        (2 * a4 * l10 * l20 + 2 * d1 * l21) * x * y ^ 3 + (a4 * l20 ^ 2 + d1 * l21 ^ 2 + d2) * y ^ 4 := by
-        rw [h1, h3, h4, h5]
-    _ = a4 * (x ^ 2 + l10 * x * y + l20 * y ^ 2) ^ 2 +
-        d1 * (x * y + l21 * y ^ 2) ^ 2 +
-        d2 * (y ^ 2) ^ 2 := by ring
+  have h5 : a4 * l20 ^ 2 + d1 * l21 ^ 2 + d2 = a0 := by linear_combination hd2_def
+  linear_combination
+    -(x ^ 3 * y) * h1 - (x ^ 2 * y ^ 2) * h3 - (x * y ^ 3) * h4 - (y ^ 4) * h5
 
 /-- Exact quartic dominance outside radius `r >= 85`. -/
 private lemma radius_dominance (r : ℝ) (hr : (85 : ℝ) ≤ r) :
